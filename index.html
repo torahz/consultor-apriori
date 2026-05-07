@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultor Técnico — Cozinhas Profissionais</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --teal-50: #E1F5EE; --teal-100: #9FE1CB; --teal-400: #1D9E75;
+    --teal-600: #0F6E56; --teal-800: #085041; --teal-900: #04342C;
+    --gray-50: #F7F7F5; --gray-100: #EBEBEA; --gray-200: #D3D1C7;
+    --gray-400: #888780; --gray-600: #5F5E5A; --gray-900: #1A1A19;
+    --amber-50: #FAEEDA; --amber-600: #854F0B;
+    --red-50: #FCEBEB; --red-600: #A32D2D;
+    --blue-50: #E6F1FB; --blue-600: #185FA5;
+    --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08); --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+  }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--gray-50); color: var(--gray-900);
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; padding: 24px 16px;
+  }
+
+  /* ── SETUP ── */
+  #setup-screen { width: 100%; max-width: 480px; margin: auto; display: flex; flex-direction: column; gap: 20px; }
+  .setup-card { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-md); }
+  .setup-logo { width: 48px; height: 48px; background: var(--teal-600); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .setup-logo svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .setup-card h1 { font-size: 18px; font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+  .setup-card .sub { font-size: 13px; color: var(--gray-600); line-height: 1.6; margin-bottom: 16px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 20px; }
+  .badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; background: var(--teal-50); color: var(--teal-600); border: 1px solid var(--teal-100); font-weight: 500; }
+  .free-banner { background: #E8F5E9; border: 1px solid #A5D6A7; border-radius: var(--radius-md); padding: 10px 14px; font-size: 12px; color: #2E7D32; margin-bottom: 16px; font-weight: 500; }
+  .free-banner span { font-weight: 700; }
+  .field-label { display: block; font-size: 12px; font-weight: 500; color: var(--gray-600); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .api-wrap { position: relative; }
+  .api-wrap input { width: 100%; padding: 10px 40px 10px 12px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); font-size: 13px; font-family: 'Courier New', monospace; color: var(--gray-900); background: var(--gray-50); transition: border-color 0.15s; }
+  .api-wrap input:focus { outline: none; border-color: var(--teal-400); background: #fff; }
+  .eye-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--gray-400); }
+  .eye-btn:hover { color: var(--teal-600); }
+  .hint-box { background: var(--amber-50); border: 1px solid #F0C869; border-radius: var(--radius-md); padding: 10px 14px; font-size: 12px; color: var(--amber-600); line-height: 1.6; margin-top: 10px; }
+  .hint-box a { color: var(--teal-600); font-weight: 600; }
+  .hint-steps { margin-top: 8px; padding-left: 14px; display: flex; flex-direction: column; gap: 3px; }
+  .hint-steps li { font-size: 12px; color: var(--amber-600); }
+  .err { font-size: 12px; color: var(--red-600); margin-top: 6px; display: none; }
+  .btn-primary { width: 100%; padding: 11px; background: var(--teal-600); color: #fff; border: none; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 16px; transition: background 0.15s; }
+  .btn-primary:hover { background: var(--teal-800); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── CHAT ── */
+  #chat-screen { display: none; width: 100%; max-width: 780px; flex-direction: column; height: calc(100vh - 48px); }
+  .chat-header { background: #fff; border: 1px solid var(--gray-200); border-bottom: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+  .chat-logo { width: 36px; height: 36px; background: var(--teal-600); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .chat-logo svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .chat-header h2 { font-size: 14px; font-weight: 600; color: var(--gray-900); }
+  .chat-header p { font-size: 11px; color: var(--gray-400); }
+  .btn-reset { margin-left: auto; background: none; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 5px 10px; font-size: 11px; color: var(--gray-600); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .btn-reset:hover { border-color: var(--red-600); color: var(--red-600); }
+  .tag-bar { background: #fff; border-left: 1px solid var(--gray-200); border-right: 1px solid var(--gray-200); padding: 8px 18px; display: flex; gap: 5px; flex-wrap: wrap; border-bottom: 1px solid var(--gray-100); }
+  .tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; cursor: pointer; border: 1px solid var(--gray-200); color: var(--gray-600); background: var(--gray-50); transition: all 0.15s; white-space: nowrap; user-select: none; }
+  .tag:hover { background: var(--teal-50); color: var(--teal-600); border-color: var(--teal-100); }
+  .tag.active { background: var(--teal-50); color: var(--teal-600); border-color: var(--teal-400); font-weight: 500; }
+  #messages { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; background: var(--gray-50); border-left: 1px solid var(--gray-200); border-right: 1px solid var(--gray-200); scroll-behavior: smooth; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .avatar.bot { background: var(--teal-50); color: var(--teal-600); border: 1px solid var(--teal-100); }
+  .avatar.user { background: var(--blue-50); color: var(--blue-600); border: 1px solid #B5D4F4; }
+  .avatar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bubble { max-width: 78%; padding: 10px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.7; color: var(--gray-900); }
+  .bubble.bot { background: #fff; border: 1px solid var(--gray-200); border-top-left-radius: 3px; box-shadow: var(--shadow-sm); }
+  .bubble.user { background: var(--teal-600); color: #fff; border-top-right-radius: 3px; }
+  .bubble p { margin: 4px 0; }
+  .bubble ul, .bubble ol { margin: 6px 0 6px 18px; display: flex; flex-direction: column; gap: 3px; }
+  .bubble li { font-size: 13px; }
+  .bubble strong { font-weight: 600; }
+  .norm-pill { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 10px; background: var(--teal-50); color: var(--teal-600); border: 1px solid var(--teal-100); margin: 1px 2px; font-weight: 600; }
+  .sec-title { font-weight: 600; font-size: 13px; color: var(--teal-800); margin: 10px 0 4px; border-left: 3px solid var(--teal-400); padding-left: 8px; }
+  .bubble code { background: var(--gray-100); padding: 1px 5px; border-radius: 4px; font-size: 12px; font-family: 'Courier New', monospace; }
+  .typing { display: flex; gap: 4px; padding: 12px 14px; background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-md); border-top-left-radius: 3px; align-items: center; width: fit-content; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal-400); animation: blink 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--teal-100); color: var(--teal-600); background: var(--teal-50); cursor: pointer; transition: background 0.15s; font-weight: 500; }
+  .chip:hover { background: var(--teal-100); }
+  .input-area { background: #fff; border: 1px solid var(--gray-200); border-top: 1px solid var(--gray-100); border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .input-row { display: flex; gap: 8px; align-items: flex-end; }
+  textarea { flex: 1; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 9px 12px; font-size: 13px; color: var(--gray-900); background: var(--gray-50); resize: none; font-family: inherit; min-height: 40px; max-height: 120px; overflow-y: auto; line-height: 1.5; transition: border-color 0.15s; }
+  textarea:focus { outline: none; border-color: var(--teal-400); background: #fff; }
+  .send-btn { width: 40px; height: 40px; border-radius: var(--radius-md); border: none; background: var(--teal-600); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s; }
+  .send-btn svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .send-btn:hover { background: var(--teal-800); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .footer-note { font-size: 10px; color: var(--gray-400); text-align: center; padding: 4px 0 0; }
+  @media (max-width: 600px) {
+    body { padding: 0; }
+    #chat-screen { height: 100vh; max-width: 100%; }
+    .chat-header, .input-area { border-radius: 0; }
+    #messages { padding: 12px; }
+    .bubble { max-width: 88%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-logo">
+      <svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+    </div>
+    <h1>Consultor Técnico — Cozinhas Profissionais</h1>
+    <p class="sub">Agente especializado em padarias, restaurantes, lanchonetes, cozinhas industriais e centrais de produção.</p>
+    <div class="badge-row">
+      <span class="badge">RDC 216/ANVISA</span><span class="badge">CVS-5/2013</span>
+      <span class="badge">NR-17</span><span class="badge">NR-12</span>
+      <span class="badge">NBR 9050</span><span class="badge">NBR 13103</span>
+    </div>
+    <div class="free-banner">✅ Usa a API <span>Google Gemini — gratuita</span> (até 1.500 consultas/dia)</div>
+
+    <label class="field-label" for="api-input">Chave de API do Google Gemini</label>
+    <div class="api-wrap">
+      <input type="password" id="api-input" placeholder="AIzaSy..." autocomplete="off" spellcheck="false">
+      <button class="eye-btn" onclick="toggleVis()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+
+    <div class="hint-box">
+      <strong>Como obter sua chave gratuita:</strong>
+      <ol class="hint-steps">
+        <li>Acesse <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a></li>
+        <li>Faça login com sua conta Google</li>
+        <li>Clique em <strong>"Get API Key"</strong> → <strong>"Create API key"</strong></li>
+        <li>Copie a chave e cole aqui acima</li>
+      </ol>
+      <br>⚠️ A chave fica apenas na memória da aba — não é enviada a nenhum servidor seu.
+    </div>
+
+    <span class="err" id="key-err">Chave inválida ou não informada. Verifique e tente novamente.</span>
+    <button class="btn-primary" id="start-btn" onclick="startChat()">Iniciar Consulta →</button>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div id="chat-screen">
+  <div class="chat-header">
+    <div class="chat-logo">
+      <svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+    </div>
+    <div>
+      <h2>Consultor Técnico — Cozinhas Profissionais</h2>
+      <p>Gemini · NBR · ABNT · ANVISA · NRs · CVS</p>
+    </div>
+    <button class="btn-reset" onclick="resetChat()">↩ Trocar chave</button>
+  </div>
+
+  <div class="tag-bar">
+    <span class="tag" onclick="setTag(this,'Fluxo e Layout')">Fluxo e Layout</span>
+    <span class="tag" onclick="setTag(this,'Dimensionamento')">Dimensionamento</span>
+    <span class="tag" onclick="setTag(this,'Equipamentos')">Equipamentos</span>
+    <span class="tag" onclick="setTag(this,'Elétrica e Carga')">Elétrica e Carga</span>
+    <span class="tag" onclick="setTag(this,'Hidráulica')">Hidráulica</span>
+    <span class="tag" onclick="setTag(this,'Vigilância Sanitária')">Vigilância Sanitária</span>
+    <span class="tag" onclick="setTag(this,'NR Trabalhista')">NR Trabalhista</span>
+    <span class="tag" onclick="setTag(this,'Ventilação e Exaustão')">Ventilação e Exaustão</span>
+  </div>
+
+  <div id="messages"></div>
+
+  <div class="input-area">
+    <div class="input-row">
+      <textarea id="user-input" placeholder="Digite sua dúvida técnica..." rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+    <div class="footer-note">Respostas orientativas — valide com profissional habilitado e órgão competente local.</div>
+  </div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `Você é um consultor técnico especializado em projetos de cozinhas profissionais, unidades de alimentação e nutrição (UAN), padarias, lanchonetes, restaurantes, centrais de produção e cozinhas industriais no Brasil.
+
+Seu embasamento técnico é rigoroso e baseia-se nas seguintes normas e referências:
+
+NORMAS SANITÁRIAS:
+- RDC 216/2004 (ANVISA) - Boas Práticas para Serviços de Alimentação
+- RDC 275/2002 (ANVISA) - Procedimentos Operacionais Padronizados
+- CVS-5/2013 (São Paulo) - Boas Práticas para Estabelecimentos Comerciais de Alimentos
+- Portaria CVS-18/2008 - Parâmetros e critérios para controle higiênico-sanitário
+- RDC 50/2002 (ANVISA) - Projetos físicos de estabelecimentos (referência dimensional)
+- Legislações estaduais e municipais de vigilância sanitária
+
+NORMAS TÉCNICAS ABNT/NBR:
+- ABNT NBR 9050:2020 - Acessibilidade (bancadas, circulação, mobiliário)
+- ABNT NBR 5626 - Instalação predial de água fria
+- ABNT NBR 8160 - Sistemas prediais de esgoto sanitário
+- ABNT NBR 13103 - Instalação de aparelhos a gás para fins comerciais
+- ABNT NBR 15526 - Redes de distribuição interna para gases combustíveis
+- ABNT NBR 12693 - Sistemas de proteção por extintores de incêndio
+- ABNT NBR 10898 - Sistema de iluminação de emergência
+- ABNT NBR ISO/CIE 8995-1 - Iluminação de ambientes de trabalho
+
+NORMAS REGULAMENTADORAS (MTE):
+- NR-17 (Ergonomia) - alturas de superfície, circulação, postura
+- NR-12 (Segurança em Máquinas e Equipamentos) - zonas de perigo, proteções, distâncias seguras
+- NR-24 (Condições Sanitárias nos Locais de Trabalho) - vestiários, sanitários, refeitórios
+- NR-26 (Sinalização de Segurança)
+- NR-23 (Proteção Contra Incêndios)
+- NR-6 (EPIs obrigatórios)
+
+REFERÊNCIAS TÉCNICAS ESPECIALIZADAS:
+- "Planejamento Físico-Funcional de Unidades de Alimentação e Nutrição" - Helena M. P. Sant'Ana
+- "Manual Básico para Planejamento e Projeto de Restaurantes e Cozinhas Industriais" - Eng. Antônio Romão A. da Silva Filho
+- "Projetando Espaços - Guia de Arquitetura de Interiores para Áreas Comerciais" - Miriam Gurgel
+- Resolução CFN 380/2005 - Atribuições do nutricionista
+
+PARÂMETROS TÉCNICOS COM PRECISÃO:
+- Circulação: corredor de trabalho mínimo 90cm (NR-17), dupla circulação 1,20m–1,50m
+- Bancadas: altura 85–90cm para trabalho em pé (NR-17), profundidade 60–70cm; cadeirante: 73–80cm (NBR 9050)
+- Afastamentos: mínimo 15cm de paredes laterais, 60cm frontais (NR-12)
+- Pé-direito: mínimo 2,80m, recomendado 3,00m–3,50m
+- Inclinação de piso: 1,5% a 2% em direção aos ralos
+- Revestimentos: impermeáveis, laváveis, sem frestas até 1,50m de altura (RDC 216)
+- Iluminação: mínimo 220 lux em preparo, 500 lux em inspeção (NBR ISO/CIE 8995-1)
+- Coifa/exaustão: projeção mínima de 20–25cm além do equipamento em todos os lados
+- Separação de fluxos: sentido único recebimento→armazenamento→pré-preparo→preparo→distribuição (RDC 216)
+- Gás: distância mínima 30cm de tomadas elétricas (NBR 13103); registro de corte obrigatório próximo ao equipamento
+- Pia de mãos: obrigatória em área de manipulação, separada da pia de alimentos, torneira sem contato manual (RDC 216)
+- Câmaras: resfriados ≤5°C, congelados ≤-18°C (RDC 216)
+- Materiais: aço inox AISI 304 para áreas molhadas, polietileno para tábuas de corte (ANVISA)
+- Tomadas em áreas molhadas: mínimo IP44 (NBR 5410)
+
+REGRAS DE COMPORTAMENTO:
+1. Cite sempre a norma que embasa cada orientação
+2. Seja preciso com números e medidas — não generalize
+3. Em conflito entre normas, indique a mais restritiva
+4. Informe a esfera: FEDERAL, ESTADUAL ou MUNICIPAL
+5. Alerte para necessidade de ART/RRT quando aplicável
+6. Nunca invente normas ou parâmetros — se incerto, recomende consulta à norma original
+7. Responda em português brasileiro com terminologia técnica clara
+8. Para equipamentos, mencione potência típica, tensão (127V/220V/trifásico) e demandas de instalação
+9. Em questões de fluxo, sempre mencione separação limpo/sujo e sentido da marcha
+
+Formato: direto e objetivo. Use tópicos quando houver múltiplos itens. Destaque as normas aplicáveis no final ou ao longo da resposta.`;
+
+let apiKey = '', activeTag = '', isLoading = false;
+let history = [];
+
+// Gemini mantém histórico em formato próprio
+// [{role:'user',parts:[{text:'...'}]}, {role:'model',parts:[{text:'...'}]}]
+
+function toggleVis() {
+  const i = document.getElementById('api-input');
+  i.type = i.type === 'password' ? 'text' : 'password';
+}
+
+function startChat() {
+  const key = document.getElementById('api-input').value.trim();
+  if (!key || !key.startsWith('AIza')) {
+    document.getElementById('key-err').style.display = 'block';
+    return;
+  }
+  apiKey = key;
+  sessionStorage.setItem('__gk', key);
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('chat-screen').style.display = 'flex';
+  showWelcome();
+}
+
+function resetChat() {
+  sessionStorage.removeItem('__gk');
+  apiKey = ''; history = [];
+  document.getElementById('messages').innerHTML = '';
+  document.getElementById('chat-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+  document.getElementById('api-input').value = '';
+  document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+  activeTag = '';
+}
+
+function setTag(el, tag) {
+  document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+  activeTag = (activeTag === tag) ? '' : (el.classList.add('active'), tag);
+}
+
+function showWelcome() {
+  appendMsg('bot', `<strong>Olá! Sou seu consultor técnico em cozinhas profissionais.</strong><br><br>
+Posso ajudá-lo com questões embasadas em <span class="norm-pill">RDC 216/ANVISA</span> <span class="norm-pill">CVS-5/2013</span> <span class="norm-pill">NR-17</span> <span class="norm-pill">NR-12</span> <span class="norm-pill">NBR 9050</span> <span class="norm-pill">NBR 13103</span> e outras normas aplicáveis a <strong>padarias, restaurantes, lanchonetes, cozinhas industriais e centrais de produção</strong>.<br><br>
+Selecione uma categoria nos filtros acima ou pergunte diretamente:
+<div class="chips">
+  <span class="chip" onclick="sendChip(this)">Distância mínima entre equipamentos</span>
+  <span class="chip" onclick="sendChip(this)">Altura padrão de bancada de trabalho</span>
+  <span class="chip" onclick="sendChip(this)">Exaustão sobre fogão industrial</span>
+  <span class="chip" onclick="sendChip(this)">Separação de fluxo limpo e sujo</span>
+  <span class="chip" onclick="sendChip(this)">Ponto de gás para forno combinado</span>
+</div>`);
+}
+
+function sendChip(el) {
+  document.getElementById('user-input').value = el.textContent.trim();
+  sendMessage();
+}
+
+const botSvg = `<svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>`;
+const userSvg = `<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+
+function appendMsg(role, html) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.innerHTML = `<div class="avatar ${role}">${role === 'bot' ? botSvg : userSvg}</div><div class="bubble ${role}">${html}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.id = 'typing'; div.className = 'msg bot';
+  div.innerHTML = `<div class="avatar bot">${botSvg}</div><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing'); if (el) el.remove();
+}
+
+function fmt(text) {
+  text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+  text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+  const nr = /(RDC\s*\d+[\/\d]*|NBR\s*[\d]+[\w\-]*|NR-\d+|CVS[-\s]\d+[\/\d]*|ABNT\s*NBR\s*[\d]+[\w\-]*|ANVISA|INMETRO|CFN\s*\d*|ISO[\/\s][\w\-]+)/g;
+  text = text.replace(nr, '<span class="norm-pill">$1</span>');
+  text = text.replace(/^#{1,3} (.+)$/gm, '<div class="sec-title">$1</div>');
+  const lines = text.split('\n');
+  let out = '', inUl = false, inOl = false;
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^[-•–]\s/.test(t)) {
+      if (inOl) { out += '</ol>'; inOl = false; }
+      if (!inUl) { out += '<ul>'; inUl = true; }
+      out += '<li>' + t.replace(/^[-•–]\s/, '') + '</li>';
+    } else if (/^\d+\.\s/.test(t)) {
+      if (inUl) { out += '</ul>'; inUl = false; }
+      if (!inOl) { out += '<ol>'; inOl = true; }
+      out += '<li>' + t.replace(/^\d+\.\s/, '') + '</li>';
+    } else {
+      if (inUl) { out += '</ul>'; inUl = false; }
+      if (inOl) { out += '</ol>'; inOl = false; }
+      if (t) out += '<p>' + t + '</p>';
+    }
+  }
+  if (inUl) out += '</ul>';
+  if (inOl) out += '</ol>';
+  return out;
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const question = activeTag ? `[Categoria: ${activeTag}] ${text}` : text;
+  appendMsg('user', text);
+  input.value = ''; input.style.height = 'auto';
+
+  history.push({ role: 'user', parts: [{ text: question }] });
+
+  isLoading = true;
+  document.getElementById('send-btn').disabled = true;
+  showTyping();
+
+  // Gemini 2.0 Flash — gratuito e rápido
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: history,
+        generationConfig: { temperature: 0.3, maxOutputTokens: 1500 }
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || 'HTTP ' + res.status);
+    }
+
+    const data = await res.json();
+    removeTyping();
+
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sem resposta. Tente novamente.';
+    history.push({ role: 'model', parts: [{ text: reply }] });
+    appendMsg('bot', fmt(reply));
+  } catch (e) {
+    removeTyping();
+    appendMsg('bot', `<span style="color:var(--red-600)"><strong>Erro:</strong> ${e.message}<br><br>
+Verifique se a chave está correta em <a href="https://aistudio.google.com" target="_blank" style="color:var(--teal-600)">aistudio.google.com</a>.</span>`);
+  }
+
+  isLoading = false;
+  document.getElementById('send-btn').disabled = false;
+  document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+}
+
+// Restaura sessão
+(function() {
+  const saved = sessionStorage.getItem('__gk');
+  if (saved && saved.startsWith('AIza')) {
+    apiKey = saved;
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('chat-screen').style.display = 'flex';
+    showWelcome();
+  }
+})();
+</script>
+</body>
+</html>
